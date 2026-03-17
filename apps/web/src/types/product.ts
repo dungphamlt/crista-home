@@ -6,5 +6,7 @@ export interface Product {
   compareAtPrice?: number;
   images?: string[];
   isFeatured?: boolean;
-  isNew?: boolean;
+  isNewArrival?: boolean;
+  variants?: { name: string }[];
+  averageRating?: number;
 }

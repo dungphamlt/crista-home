@@ -16,6 +16,18 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 export class ProductController {
   constructor(private productService: ProductService) {}
 
+  @UseGuards(JwtAuthGuard)
+  @Get('admin')
+  findAllAdmin(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.productService.findAllAdmin(
+      page ? parseInt(page, 10) : 1,
+      limit ? parseInt(limit, 10) : 50,
+    );
+  }
+
   @Get()
   findAll(
     @Query('page') page?: string,
@@ -33,7 +45,7 @@ export class ProductController {
     if (maxPrice) filters.maxPrice = Number(maxPrice);
     if (search) filters.search = search;
     if (featured === 'true') filters.isFeatured = true;
-    if (isNew === 'true') filters.isNew = true;
+    if (isNew === 'true') filters.isNewArrival = true;
 
     return this.productService.findAll(
       page ? parseInt(page, 10) : 1,

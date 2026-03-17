@@ -10,6 +10,7 @@ import { ReviewModule } from './review/review.module';
 import { BlogModule } from './blog/blog.module';
 import { BannerModule } from './banner/banner.module';
 import { EmailModule } from './email/email.module';
+import { UploadModule } from './upload/upload.module';
 import { AppController } from './app.controller';
 
 @Module({
@@ -27,6 +28,7 @@ import { AppController } from './app.controller';
     BlogModule,
     BannerModule,
     EmailModule,
+    UploadModule,
   ],
   controllers: [AppController],
 })

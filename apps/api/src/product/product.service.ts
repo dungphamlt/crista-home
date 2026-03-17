@@ -19,6 +19,22 @@ export class ProductService {
       .replace(/(^-|-$)/g, '');
   }
 
+  async findAllAdmin(page = 1, limit = 50) {
+    const skip = (page - 1) * limit;
+    const [data, total] = await Promise.all([
+      this.productModel
+        .find()
+        .populate('categories', 'name slug')
+        .sort({ order: 1, createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean()
+        .exec(),
+      this.productModel.countDocuments(),
+    ]);
+    return { data, total, page, limit, totalPages: Math.ceil(total / limit) };
+  }
+
   async findAll(
     page = 1,
     limit = 12,
@@ -28,7 +44,7 @@ export class ProductService {
       maxPrice?: number;
       search?: string;
       isFeatured?: boolean;
-      isNew?: boolean;
+      isNewArrival?: boolean;
     },
   ) {
     const skip = (page - 1) * limit;
@@ -52,8 +68,8 @@ export class ProductService {
     if (filters?.isFeatured !== undefined) {
       query.isFeatured = filters.isFeatured;
     }
-    if (filters?.isNew !== undefined) {
-      query.isNew = filters.isNew;
+    if (filters?.isNewArrival !== undefined) {
+      query.isNewArrival = filters.isNewArrival;
     }
 
     const [data, total] = await Promise.all([
@@ -104,7 +120,7 @@ export class ProductService {
 
   async findNew(limit = 10) {
     return this.productModel
-      .find({ isActive: true, isNew: true })
+      .find({ isActive: true, isNewArrival: true })
       .sort({ createdAt: -1 })
       .limit(limit)
       .lean()

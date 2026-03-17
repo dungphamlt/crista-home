@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { AuthProvider } from '@/lib/auth-context';
 
 export const metadata: Metadata = {
   title: 'Crista Home Admin',
@@ -13,7 +14,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="vi">
-      <body>{children}</body>
+      <body className="bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100">
+        <AuthProvider>{children}</AuthProvider>
+      </body>
     </html>
   );
 }

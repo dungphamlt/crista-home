@@ -17,7 +17,10 @@ export class CategoryController {
   constructor(private categoryService: CategoryService) {}
 
   @Get()
-  findAll(@Query('parent') parentId?: string) {
+  findAll(@Query('parent') parentId?: string, @Query('withCount') withCount?: string) {
+    if (withCount === 'true') {
+      return this.categoryService.findAllWithProductCount(parentId);
+    }
     return this.categoryService.findAll(parentId);
   }
 

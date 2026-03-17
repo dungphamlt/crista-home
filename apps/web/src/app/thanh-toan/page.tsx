@@ -83,7 +83,7 @@ export default function CheckoutPage() {
 
   if (items.length === 0 && !loading) {
     return (
-      <div className="container mx-auto px-4 py-16 text-center">
+      <div className="container py-16 text-center">
         <p className="text-xl text-gray-500 mb-6">Giỏ hàng trống. Vui lòng thêm sản phẩm.</p>
         <Link href="/san-pham" className="text-primary-600 hover:underline font-medium">
           Mua sắm ngay
@@ -93,7 +93,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container py-8">
       <h1 className="text-2xl font-bold mb-8">Thanh toán</h1>
       <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div className="space-y-6">

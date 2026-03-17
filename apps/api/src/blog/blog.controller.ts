@@ -27,6 +27,18 @@ export class BlogController {
     );
   }
 
+  @UseGuards(JwtAuthGuard)
+  @Get('admin')
+  findAllAdmin(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.blogService.findAllAdmin(
+      page ? parseInt(page, 10) : 1,
+      limit ? parseInt(limit, 10) : 50,
+    );
+  }
+
   @Get('latest')
   findLatest(@Query('limit') limit?: string) {
     return this.blogService.findLatest(limit ? parseInt(limit, 10) : 5);

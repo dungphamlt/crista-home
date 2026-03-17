@@ -29,7 +29,7 @@ export default async function CategoryPage({
 
   let category: { _id: string; name: string } | null = null;
   let products: {
-    data: { _id: string; name: string; slug: string; price: number; compareAtPrice?: number; images?: string[]; isFeatured?: boolean; isNew?: boolean }[];
+    data: { _id: string; name: string; slug: string; price: number; compareAtPrice?: number; images?: string[]; isFeatured?: boolean; isNewArrival?: boolean }[];
     totalPages: number;
   } = { data: [], totalPages: 1 };
 
@@ -49,7 +49,7 @@ export default async function CategoryPage({
   if (!category) notFound();
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container py-8">
       <nav className="mb-6 text-sm text-gray-500">
         <Link href="/">Trang chủ</Link>
         <span className="mx-2">/</span>

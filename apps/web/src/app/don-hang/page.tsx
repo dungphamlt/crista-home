@@ -127,7 +127,7 @@ function OrderLookupContent() {
 
 export default function OrderLookupPage() {
   return (
-    <div className="container mx-auto px-4 py-8 max-w-2xl">
+    <div className="container py-8 max-w-2xl">
       <h1 className="text-2xl font-bold mb-8">Tra cứu đơn hàng</h1>
       <Suspense fallback={<p className="text-gray-500">Đang tải...</p>}>
         <OrderLookupContent />

@@ -34,6 +34,22 @@ export class BlogService {
     return { data, total, page, limit, totalPages: Math.ceil(total / limit) };
   }
 
+  async findAllAdmin(page = 1, limit = 50) {
+    const skip = (page - 1) * limit;
+    const [data, total] = await Promise.all([
+      this.blogModel
+        .find()
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .select('title slug isPublished createdAt')
+        .lean()
+        .exec(),
+      this.blogModel.countDocuments(),
+    ]);
+    return { data, total, page, limit, totalPages: Math.ceil(total / limit) };
+  }
+
   async findOne(id: string) {
     return this.blogModel.findById(id).lean().exec();
   }

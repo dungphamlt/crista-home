@@ -10,10 +10,16 @@
     "clean": "rm -rf .next"
   },
   "dependencies": {
+    "@ckeditor/ckeditor5-build-classic": "^41.4.2",
+    "@ckeditor/ckeditor5-react": "^11.0.1",
     "@crista-home/types": "*",
+    "@tailwindcss/postcss": "^4.2.1",
+    "axios": "^1.13.6",
+    "ckeditor5": "^47.6.1",
     "next": "^15.0.3",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "tailwindcss": "^4.2.1"
   },
   "devDependencies": {
     "@types/node": "^22.9.0",

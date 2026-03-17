@@ -43,7 +43,7 @@ export class Product {
   isFeatured: boolean;
 
   @Prop({ default: false })
-  isNew: boolean;
+  isNewArrival: boolean;
 
   @Prop({ default: 0 })
   order: number;

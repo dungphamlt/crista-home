@@ -47,7 +47,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
     : [PLACEHOLDER_IMAGES.product];
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container py-8">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
         <motion.div
           initial={{ opacity: 0, x: -20 }}

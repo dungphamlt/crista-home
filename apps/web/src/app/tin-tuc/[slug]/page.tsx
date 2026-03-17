@@ -26,7 +26,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     if (!post) notFound();
 
     return (
-      <article className="container mx-auto px-4 py-8 max-w-3xl">
+      <article className="container py-8 max-w-3xl">
         <nav className="mb-6 text-sm text-gray-500">
           <Link href="/">Trang chủ</Link>
           <span className="mx-2">/</span>

@@ -8,7 +8,8 @@ export const api = axios.create({
 });
 
 export const endpoints = {
-  categories: () => '/categories',
+  categories: (withCount?: boolean) =>
+    `/categories${withCount ? '?withCount=true' : ''}`,
   categoryBySlug: (slug: string) => `/categories/slug/${slug}`,
   products: (params?: Record<string, string | number>) => {
     if (!params || Object.keys(params).length === 0) return '/products';
