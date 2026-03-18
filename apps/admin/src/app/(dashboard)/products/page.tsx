@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { api, endpoints } from "@/lib/api";
 
 type Product = {
   _id: string;
+  sku?: string;
   name: string;
   slug?: string;
   price: number;
@@ -20,35 +21,86 @@ type Product = {
   categories?: { _id: string; name: string }[];
 };
 
+type Category = { _id: string; name: string };
+
+const PAGE_SIZE = 10;
+
 export default function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [search, setSearch] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  const [category, setCategory] = useState("");
+  const [isActive, setIsActive] = useState<string>("");
+  const [isFeatured, setIsFeatured] = useState<string>("");
+  const [isNewArrival, setIsNewArrival] = useState<string>("");
 
-  const fetchProducts = () => {
+  const fetchProducts = useCallback(() => {
+    const params: Record<string, string | number> = {
+      page,
+      limit: PAGE_SIZE,
+    };
+    if (search) params.search = search;
+    if (category) params.category = category;
+    if (isActive) params.isActive = isActive;
+    if (isFeatured) params.isFeatured = isFeatured;
+    if (isNewArrival) params.isNewArrival = isNewArrival;
+
+    setLoading(true);
     api
-      .get(endpoints.productsAdmin({ limit: 50 }))
-      .then((res) => setProducts(res.data?.data || []))
+      .get(endpoints.productsAdmin(params))
+      .then((res) => {
+        setProducts(res.data?.data || []);
+        setTotal(res.data?.total ?? 0);
+        setTotalPages(res.data?.totalPages ?? 1);
+      })
       .catch(() => setProducts([]))
       .finally(() => setLoading(false));
-  };
+  }, [page, search, category, isActive, isFeatured, isNewArrival]);
+
+  useEffect(() => {
+    api
+      .get(endpoints.categoriesAdmin())
+      .then((res) => setCategories(res.data || []));
+  }, []);
 
   useEffect(() => {
     fetchProducts();
-  }, []);
+  }, [fetchProducts]);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSearch(searchInput.trim());
+    setPage(1);
+  };
 
   const handleDelete = async (id: string, name: string) => {
     if (!confirm(`Xóa sản phẩm "${name}"?`)) return;
     try {
       await api.delete(endpoints.product(id));
-      setProducts((prev) => prev.filter((p) => p._id !== id));
+      fetchProducts();
     } catch {
       alert("Xóa thất bại");
     }
   };
 
+  const clearFilters = () => {
+    setSearch("");
+    setSearchInput("");
+    setCategory("");
+    setIsActive("");
+    setIsFeatured("");
+    setIsNewArrival("");
+    setPage(1);
+  };
+
   return (
     <div className="p-8">
-      <div className="flex justify-between items-center mb-8">
+      <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold">Sản phẩm</h1>
         <Link
           href="/products/new"
@@ -57,6 +109,100 @@ export default function ProductsPage() {
           Thêm sản phẩm
         </Link>
       </div>
+
+      {/* Bộ lọc & tìm kiếm */}
+      <div className="mb-6 p-4 bg-white dark:bg-gray-800 rounded-lg shadow">
+        <form
+          onSubmit={handleSearch}
+          className="flex flex-wrap gap-3 items-end"
+        >
+          <div className="flex-1 min-w-[200px]">
+            <label className="block text-sm font-medium mb-1">Tìm kiếm</label>
+            <input
+              type="text"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="Tên, mã SP, mô tả..."
+              className="w-full px-3 py-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 text-sm"
+            />
+          </div>
+          <div className="w-40">
+            <label className="block text-sm font-medium mb-1">Danh mục</label>
+            <select
+              value={category}
+              onChange={(e) => {
+                setCategory(e.target.value);
+                setPage(1);
+              }}
+              className="w-full px-3 py-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 text-sm"
+            >
+              <option value="">Tất cả</option>
+              {categories.map((c) => (
+                <option key={c._id} value={c._id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="w-32">
+            <label className="block text-sm font-medium mb-1">Trạng thái</label>
+            <select
+              value={isActive}
+              onChange={(e) => {
+                setIsActive(e.target.value);
+                setPage(1);
+              }}
+              className="w-full px-3 py-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 text-sm"
+            >
+              <option value="">Tất cả</option>
+              <option value="true">Hiển thị</option>
+              <option value="false">Ẩn</option>
+            </select>
+          </div>
+          <div className="w-28">
+            <label className="block text-sm font-medium mb-1">Nổi bật</label>
+            <select
+              value={isFeatured}
+              onChange={(e) => {
+                setIsFeatured(e.target.value);
+                setPage(1);
+              }}
+              className="w-full px-3 py-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 text-sm"
+            >
+              <option value="">Tất cả</option>
+              <option value="true">Có</option>
+            </select>
+          </div>
+          <div className="w-28">
+            <label className="block text-sm font-medium mb-1">Mới</label>
+            <select
+              value={isNewArrival}
+              onChange={(e) => {
+                setIsNewArrival(e.target.value);
+                setPage(1);
+              }}
+              className="w-full px-3 py-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 text-sm"
+            >
+              <option value="">Tất cả</option>
+              <option value="true">Có</option>
+            </select>
+          </div>
+          <button
+            type="submit"
+            className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-sm"
+          >
+            Tìm
+          </button>
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="px-4 py-2 border rounded-lg dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 text-sm"
+          >
+            Xóa lọc
+          </button>
+        </form>
+      </div>
+
       {loading ? (
         <p>Đang tải...</p>
       ) : (
@@ -65,6 +211,7 @@ export default function ProductsPage() {
             <thead className="bg-gray-100 dark:bg-gray-700">
               <tr>
                 <th className="text-left p-4 w-16">Ảnh</th>
+                <th className="text-left p-4 w-24">Mã SP</th>
                 <th className="text-left p-4">Tên</th>
                 <th className="text-left p-4">Mô tả</th>
                 <th className="text-left p-4">Giá</th>
@@ -97,6 +244,11 @@ export default function ProductsPage() {
                       </div>
                     )}
                   </td>
+                  <td className="p-4">
+                    <span className="text-sm text-gray-600 dark:text-gray-400 font-mono">
+                      {p.sku || "-"}
+                    </span>
+                  </td>
                   <td className="p-4 max-w-[180px]">
                     <p className="font-medium line-clamp-2">{p.name}</p>
                   </td>
@@ -111,7 +263,10 @@ export default function ProductsPage() {
                     </span>
                     {p.compareAtPrice && p.compareAtPrice > p.price && (
                       <span className="ml-2 text-sm text-gray-400 line-through">
-                        {new Intl.NumberFormat("vi-VN").format(p.compareAtPrice)}đ
+                        {new Intl.NumberFormat("vi-VN").format(
+                          p.compareAtPrice,
+                        )}
+                        đ
                       </span>
                     )}
                   </td>
@@ -145,6 +300,35 @@ export default function ProductsPage() {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {/* Phân trang */}
+      {totalPages > 1 && (
+        <div className="mt-6 flex items-center justify-between">
+          <p className="text-sm text-gray-500">
+            Hiển thị {(page - 1) * PAGE_SIZE + 1}–
+            {Math.min(page * PAGE_SIZE, total)} / {total} sản phẩm
+          </p>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={page <= 1}
+              className="px-3 py-1 border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed dark:border-gray-600"
+            >
+              Trước
+            </button>
+            <span className="px-3 py-1 text-sm">
+              Trang {page} / {totalPages}
+            </span>
+            <button
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              disabled={page >= totalPages}
+              className="px-3 py-1 border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed dark:border-gray-600"
+            >
+              Sau
+            </button>
+          </div>
         </div>
       )}
     </div>

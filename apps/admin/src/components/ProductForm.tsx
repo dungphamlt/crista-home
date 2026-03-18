@@ -17,6 +17,7 @@ const CkEditor = dynamic(() => import("@/components/ckeditor"), {
 
 type Variant = { name: string; value?: string; image?: string; stock: number };
 type ProductFormData = {
+  sku: string;
   name: string;
   slug: string;
   description: string;
@@ -46,6 +47,7 @@ export function ProductForm({
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(!!productId);
   const [form, setForm] = useState<ProductFormData>({
+    sku: "",
     name: "",
     slug: "",
     description: "",
@@ -78,6 +80,7 @@ export function ProductForm({
         .then((res) => {
           const p = res.data;
           setForm({
+            sku: p.sku || "",
             name: p.name || "",
             slug: p.slug || "",
             description: p.description || "",
@@ -158,6 +161,7 @@ export function ProductForm({
     setLoading(true);
     try {
       const payload = {
+        sku: form.sku || undefined,
         name: form.name,
         slug: form.slug || undefined,
         description: form.description || undefined,
@@ -198,6 +202,16 @@ export function ProductForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 max-w-4xl">
+      <div>
+        <label className="block font-medium mb-2">Mã sản phẩm</label>
+        <input
+          type="text"
+          value={form.sku}
+          onChange={(e) => update("sku", e.target.value)}
+          placeholder="VD: SP001"
+          className="w-full px-4 py-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600"
+        />
+      </div>
       <div>
         <label className="block font-medium mb-2">Tên sản phẩm *</label>
         <input
